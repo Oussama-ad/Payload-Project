@@ -147,7 +147,7 @@ export interface PostAuthOperations {
  */
 export interface User {
   id: string;
-  firstname: string;
+  name: string;
   age: number;
   school?: (string | null) | Media;
   updatedAt: string;
@@ -306,7 +306,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
-  firstname?: T;
+  name?: T;
   age?: T;
   school?: T;
   updatedAt?: T;

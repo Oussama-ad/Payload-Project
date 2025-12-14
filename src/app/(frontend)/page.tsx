@@ -1,59 +1,68 @@
+"use client"; // needed if you are in Next.js App Router
+
 import { headers as getHeaders } from 'next/headers.js'
 import Image from 'next/image'
 import { getPayload } from 'payload'
 import React from 'react'
 import { fileURLToPath } from 'url'
+import { useState } from 'react';
 
 import config from '@/payload.config'
-import './styles.css'
 
-export default async function HomePage() {
-  const headers = await getHeaders()
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
-  const { user } = await payload.auth({ headers })
 
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
+export default  function HomePage() {
+ const [email, setEmail] = useState('');
+const [age, setAge] = useState(0);
+const [name, setName] = useState('');
+const [message, setMessage] = useState('');
+
+const handlesubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  try {
+    const res = await fetch('/api/add-user',{
+  method : "POST" , // the method of the http req 
+  headers: {
+    "Content-Type" : "application/json" // to tell the api that the data is in json format 
+  } ,
+    body: JSON.stringify({ email, age, name }),
+
+    })
+    const data = await res.json(); // we get the respinse from the api in json format
+      setMessage(data.message);
+  }
+    catch(err : any ) {
+          setMessage('Error: ' + err.message);
+    }
+  }
+
 
   return (
     <div className="home">
-      <div className="content">
-        <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg" />
-          <Image
-            alt="Payload Logo"
-            height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/main/packages/ui/src/assets/payload-favicon.svg"
-            width={65}
-          />
-        </picture>
-        {!user && <h1>Welcome to your new project.</h1>}
-        {user && <h1>Welcome back, {user.email}</h1>}
-        <div className="links">
-          <a
-            className="admin"
-            href={payloadConfig.routes.admin}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Go to admin panel
-          </a>
-          <a
-            className="docs"
-            href="https://payloadcms.com/docs"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Documentation
-          </a>
-        </div>
-      </div>
-      <div className="footer">
-        <p>Update this page by editing</p>
-        <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
-      </div>
+      <h1 className='text-red-900'>HEEEEEEEeeeeeeeeelooo</h1>
+      <form onSubmit={handlesubmit}>
+          <input
+        type="text"
+        placeholder="Name"
+        value={name}
+        onChange={e => setName(e.target.value)}
+      />
+      <br />
+      <input
+        type="email"
+        placeholder="Email"
+        value={email}
+        onChange={e => setEmail(e.target.value)}
+      />
+      <br />
+      <input
+        type="number"
+        placeholder="Age"
+        value={age}
+        onChange={e => setAge(Number(e.target.value))}
+      />
+      <br />
+      <button>Click me</button>
+      </form>
     </div>
   )
 }
